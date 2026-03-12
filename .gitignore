@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Project output
+output/*.pdf
+output/*.tex
+output/*.aux
+output/*.log
+output/*.toc
+output/*.out
+output/data.json
+output/images/
+
+# Telegram session
+*.session
+*.session-journal
+
+# Environment
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store

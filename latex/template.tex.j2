@@ -1,0 +1,185 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\usepackage[a4paper, margin=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{titletoc}
+\usepackage{booktabs}
+\usepackage{longtable}
+
+\setmainlanguage{english}
+\setotherlanguage{persian}
+
+\directlua{
+  luaotfload.add_fallback("emojifallback", {
+    "Apple Color Emoji:mode=harf;",
+    "Noto Emoji:mode=harf;",
+  })
+}
+\setmainfont{Latin Modern Roman}[RawFeature={fallback=emojifallback}]
+
+\newfontfamily\vazirfont[Script=Arabic, RawFeature={fallback=emojifallback}]{XB Niloofar Sharif}
+\newfontfamily\arabicfont[Script=Arabic, RawFeature={fallback=emojifallback}]{XB Niloofar Sharif}
+
+\providecommand{\LRE}[1]{\beginL #1\endL}
+
+\begin{document}
+
+% ===================== FRONT PAGE =====================
+
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+
+{\Large\bfseries News Summary}\\
+\begin{persian}
+{\Large\vazirfont خلاصه‌ی اخبار }
+\end{persian}
+\vspace{0.5cm}
+
+{\large Automated Crawl Summary}\\
+\begin{persian}
+{\large\vazirfont اخبار تجمیعی }
+\end{persian}
+
+\vspace{2cm}
+\hrule
+\vspace{2cm}
+
+From: {{ start_date }} \\
+To: {{ end_date }}
+
+\vspace{1cm}
+
+Generated: {{ generated_at }} \\
+Total articles: {{ total_count }}
+
+\vspace{2cm}
+\hrule
+\vspace{2cm}
+
+{\normalsize \bfseries Sources:}
+\vspace{0.5cm}
+
+\begin{flushleft}
+{% for source in sources_list %}
+{{ source }} \\
+{% endfor %}
+\end{flushleft}
+
+\vfill
+\end{titlepage}
+
+% ===================== TABLE OF CONTENTS =====================
+
+\tableofcontents
+\newpage
+
+% ===================== PART 1: CHRONOLOGICAL TIMELINE =====================
+
+\part{Chronological Timeline}
+
+{% for hour_label, hour_items in hourly_groups.items() %}
+
+\subsection*{ {{ hour_label }} }
+\addcontentsline{toc}{subsection}{ {{ hour_label }} }
+
+{% for item in hour_items %}
+
+\noindent\textbf{ {{- item.source -}} } \quad {\small{} {{- item.timestamp_display -}} }
+\vspace{0.5em}
+
+{% if item.rtl %}
+\begin{persian}
+{\vazirfont \textbf{ {{- item.title_rendered -}} } \\ {{ item.content_text_rendered }} }
+\end{persian}
+{% else %}
+\textbf{ {{- item.title_rendered -}} } \\
+{{ item.content_text_rendered }}
+{% endif %}
+
+{% if item.image_local_path %}
+\vspace{0.5em}
+\noindent\includegraphics[width=\linewidth, height=0.4\textheight, keepaspectratio]{ {{- item.image_local_path -}} }
+{% endif %}
+
+\vspace{1em}
+\hrule
+\vspace{1em}
+
+{% endfor %}
+{% endfor %}
+
+\newpage
+
+% ===================== PART 2: NEWS BY SOURCE =====================
+
+\part{News by Source}
+
+{% for source_name, source_items in source_groups.items() %}
+
+\section{ {{ source_name }} }
+
+{% if source_items %}
+{% for item in source_items %}
+
+\noindent\textbf{ {{- item.source -}} } \quad {\small{} {{- item.timestamp_display -}} }
+\vspace{0.5em}
+
+{% if item.rtl %}
+\begin{persian}
+{\vazirfont \textbf{ {{- item.title_rendered -}} } \\ {{ item.content_text_rendered }} }
+\end{persian}
+{% else %}
+\textbf{ {{- item.title_rendered -}} } \\
+{{ item.content_text_rendered }}
+{% endif %}
+
+{% if item.image_local_path %}
+\vspace{0.5em}
+\noindent\includegraphics[width=\linewidth, height=0.4\textheight, keepaspectratio]{ {{- item.image_local_path -}} }
+{% endif %}
+
+\vspace{1em}
+\hrule
+\vspace{1em}
+
+{% endfor %}
+{% else %}
+\textit{No articles crawled from this source in the selected period.}
+\vspace{1em}
+{% endif %}
+
+{% endfor %}
+
+% ===================== APPENDIX: STATISTICS =====================
+
+\appendix
+
+\section{Crawl Statistics}
+
+\begin{longtable}{lrr}
+\toprule
+\textbf{Source} & \textbf{Count} & \textbf{Language} \\
+\midrule
+\endhead
+
+{% for stat in stats %}
+{{ stat.source }} & {{ stat.count }} & {% if stat.language_breakdown.en %}EN: {{ stat.language_breakdown.en }}{% endif %}{% if stat.language_breakdown.fa %}{% if stat.language_breakdown.en %}, {% endif %}FA: {{ stat.language_breakdown.fa }}{% endif %} \\
+{% endfor %}
+
+\midrule
+\textbf{TOTAL} & \textbf{ {{ total_count }} } & \textbf{EN: {{ lang_breakdown.en }} | FA: {{ lang_breakdown.fa }}} \\
+\bottomrule
+\end{longtable}
+
+\vspace{1cm}
+
+\noindent
+\textbf{Date Range:} {{ start_date }} to {{ end_date }} \\
+\textbf{Generated:} {{ generated_at }}
+
+\end{document}
